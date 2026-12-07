@@ -48,18 +48,37 @@ export default function HomeV2() {
             </div>
             <div className="mt-8 flex flex-wrap gap-4">
               <a href="/contact" className="rounded-full bg-brand-green px-7 py-4 text-sm font-semibold text-white hover:bg-brand-green-light">Tell me what’s on your plate</a>
-              <a href="#examples" className="rounded-full border border-[#d9e8d5] bg-white px-7 py-4 text-sm font-semibold text-text-700 hover:text-brand-green">See what we’ve built</a>
+              <a href="#ai-operations" className="rounded-full border border-[#d9e8d5] bg-white px-7 py-4 text-sm font-semibold text-text-700 hover:text-brand-green">Explore AI operations</a>
             </div>
           </div>
           <IntroVideo />
         </div>
       </section>
 
-      <section id="catering-story" aria-labelledby="catering-story-title" className="border-b border-[#e4ece1] bg-[#f7fbf5] py-12 md:py-16">
+      <section id="ai-operations" aria-labelledby="ai-operations-heading" className="scroll-mt-24 border-b border-[#e4ece1] bg-white py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green">What I built at Roly Poly Indiana</p>
-          <h2 id="catering-story-title" className="mt-3 text-3xl font-black tracking-tight text-text-900 md:text-4xl">From tickets on a corkboard to a kitchen calendar.</h2>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-text-500">When I ran Roly Poly, catering orders went on paper tickets pinned to a corkboard. I built a system that took each order from intake to delivery, including invoicing and collecting payment. The kitchen could see what was coming up on a digital calendar, and I could check it from anywhere.</p>
+          <div className="max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-green">Better Today Than Yesterday</p>
+            <h2 id="ai-operations-heading" className="mt-3 text-3xl font-black tracking-tight text-text-900 md:text-5xl">Your AI Operations Partner</h2>
+            <p className="mt-5 text-lg leading-relaxed text-text-500">Give your team more time to do the work you hired them to do. We work with leadership and staff to choose what to improve, build it around the systems that already work, and train the people who will use it.</p>
+          </div>
+          <div className="mt-9 grid gap-5 md:grid-cols-3">
+            <article className="flex flex-col rounded-2xl border border-[#dfe8db] bg-[#f7fbf5] p-6">
+              <h3 className="text-xl font-bold text-text-900">Workflow Pilot</h3>
+              <p className="mt-3 grow leading-relaxed text-text-500">Start with one process and one team. Measure how it works today, test the improvement, and review what changed. You get a defined scope and price before we start.</p>
+              <a href="/contact" className="mt-5 font-semibold text-brand-green underline underline-offset-4">Discuss a pilot</a>
+            </article>
+            <article className="flex flex-col rounded-2xl border border-[#dfe8db] bg-white p-6">
+              <h3 className="text-xl font-bold text-text-900">Ongoing AI Operations</h3>
+              <p className="mt-3 grow leading-relaxed text-text-500">Work with us to choose priorities, implement approved changes, train staff by role, and review results together. We agree up front on what we’ll own and support.</p>
+              <a href="/contact" className="mt-5 font-semibold text-brand-green underline underline-offset-4">Talk about ongoing support</a>
+            </article>
+            <article className="flex flex-col rounded-2xl border border-[#dfe8db] bg-white p-6">
+              <h3 className="text-xl font-bold text-text-900">Custom Engagement</h3>
+              <p className="mt-3 grow leading-relaxed text-text-500">Need company-wide AI training, a website refresh, or work across multiple teams or locations? We’ll scope the pieces you need, in the order that makes sense, and quote them separately.</p>
+              <a href="mailto:tony@btty.ai?subject=BTTY%20custom%20engagement" className="mt-5 font-semibold text-brand-green underline underline-offset-4">Request a custom proposal</a>
+            </article>
+          </div>
         </div>
       </section>
 
