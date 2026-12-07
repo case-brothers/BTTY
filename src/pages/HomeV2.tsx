@@ -97,6 +97,12 @@ export default function HomeV2() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green">Examples, not buzzwords</p>
           <h2 className="mt-4 text-3xl font-black tracking-tight text-text-900 md:text-5xl">Here’s what that can look like.</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7 md:col-span-2 md:p-9">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Live voice demo</p>
+              <h3 className="mt-4 text-3xl font-bold text-text-900">Talk to the BTTY Agent</h3>
+              <p className="mt-4 max-w-2xl leading-relaxed text-text-500">Tell it your business and your town, then ask a question one of your customers would ask.</p>
+              <a href="https://agent.btty.ai/try" className="mt-6 inline-block rounded-full bg-brand-green px-6 py-3 font-semibold text-white hover:bg-brand-green-light">Try the voice agent</a>
+            </article>
             <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">A project we built</p><h3 className="mt-4 text-2xl font-bold text-text-900">Church bells, with a simpler way to run them.</h3><p className="mt-4 leading-relaxed text-text-500">For Trafalgar Community Church, we helped restore the bell system and built scheduling and remote controls. A practical project for a real community.</p><a href="https://www.youtube.com/watch?v=FAKrOf4Tjfk" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block font-semibold text-brand-green underline underline-offset-4">Watch the bell project</a></article>
             <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">An example workflow</p><h3 className="mt-4 text-2xl font-bold text-text-900">A missed call gets a next step.</h3><ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-text-500"><li>A customer calls while you’re busy.</li><li>A text gives them a way to request an estimate.</li><li>The request and a reminder help you follow up.</li></ol><p className="mt-5 text-sm text-text-500">We fit the workflow to how your business works.</p></article>
           </div>
@@ -111,7 +117,7 @@ export default function HomeV2() {
       </section>
 
       <section className="bg-brand-dark py-20">
-        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">Let’s start with one thing</p><h2 className="mt-5 text-3xl font-black leading-tight tracking-tight text-white md:text-5xl">What would you love to get off your plate?</h2><p className="mt-6 text-lg leading-relaxed text-white/85">Tell me the one thing you’d love to take off your plate, and that’s where we’ll start.</p><a href="/contact" className="mt-8 inline-block rounded-full bg-white px-8 py-4 text-sm font-semibold text-brand-dark hover:bg-surface-200">Talk with Tony</a></div>
+        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/70">Let’s start with one thing</p><h2 className="mt-5 text-3xl font-black leading-tight tracking-tight text-white md:text-5xl">What would you love to get off your plate?</h2><p className="mt-6 text-lg leading-relaxed text-white/85">Tell me the one thing you’d love to take off your plate, and that’s where we’ll start.</p><a href="/contact" className="mt-8 inline-block rounded-full bg-white px-8 py-4 text-sm font-semibold text-brand-dark hover:bg-surface-200">Talk with Tony</a><a href="https://link.btty.ai/widget/booking/ANIqkqlsUOfycji0w2QZ" className="mt-4 inline-block rounded-full border border-white/30 px-8 py-4 text-sm font-semibold text-white hover:bg-white/10 sm:ml-4 sm:mt-8">Book a call</a></div>
       </section>
     </>
   )
