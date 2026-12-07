@@ -41,12 +41,25 @@ export default function HomeV2() {
               <footer className="mt-2 text-sm text-text-500">Tony Case, founder of BTTY</footer>
             </blockquote>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-text-500">You have enough to do. We help you follow up with customers, cut repetitive work, and finally finish the projects that keep getting pushed aside. Practical help, in person and remotely.</p>
+            <div className="mt-7 max-w-xl rounded-2xl border border-[#d9e8d5] bg-white p-5 sm:p-6">
+              <h2 className="text-xl font-bold leading-snug text-text-900">Miss a call while you’re on a job? Don’t lose the conversation.</h2>
+              <p className="mt-3 leading-relaxed text-text-500">When you can’t pick up, BTTY texts the caller back so you have something to follow up on. We set it up with you, test it before it goes live, and stick around to make sure it’s working.</p>
+              <a href="/evenings" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-green px-5 py-3 text-sm font-semibold text-white hover:bg-brand-green-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-green">See what happens when you miss a call</a>
+            </div>
             <div className="mt-8 flex flex-wrap gap-4">
               <a href="/contact" className="rounded-full bg-brand-green px-7 py-4 text-sm font-semibold text-white hover:bg-brand-green-light">Tell me what’s on your plate</a>
               <a href="#examples" className="rounded-full border border-[#d9e8d5] bg-white px-7 py-4 text-sm font-semibold text-text-700 hover:text-brand-green">See what we’ve built</a>
             </div>
           </div>
           <IntroVideo />
+        </div>
+      </section>
+
+      <section id="catering-story" aria-labelledby="catering-story-title" className="border-b border-[#e4ece1] bg-[#f7fbf5] py-12 md:py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green">What I built at Roly Poly Indiana</p>
+          <h2 id="catering-story-title" className="mt-3 text-3xl font-black tracking-tight text-text-900 md:text-4xl">From tickets on a corkboard to a kitchen calendar.</h2>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-text-500">When I ran Roly Poly, catering orders went on paper tickets pinned to a corkboard. I built a system that took each order from intake to delivery, including invoicing and collecting payment. The kitchen could see what was coming up on a digital calendar, and I could check it from anywhere.</p>
         </div>
       </section>
 
@@ -64,9 +77,8 @@ export default function HomeV2() {
         <div className="mx-auto max-w-6xl px-6">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green">Examples, not buzzwords</p>
           <h2 className="mt-4 text-3xl font-black tracking-tight text-text-900 md:text-5xl">Here’s what that can look like.</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
             <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">A project we built</p><h3 className="mt-4 text-2xl font-bold text-text-900">Church bells, with a simpler way to run them.</h3><p className="mt-4 leading-relaxed text-text-500">For Trafalgar Community Church, we helped restore the bell system and built scheduling and remote controls. A practical project for a real community.</p><a href="https://www.youtube.com/watch?v=FAKrOf4Tjfk" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block font-semibold text-brand-green underline underline-offset-4">Watch the bell project</a></article>
-            <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">Built from real operations</p><h3 className="mt-4 text-2xl font-bold text-text-900">Less chasing paperwork.</h3><p className="mt-4 leading-relaxed text-text-500">Tools for catering orders, paperwork, and invoice handoffs came from Tony’s own experience running businesses. The goal: keep the details together and make the next step clear.</p></article>
             <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">An example workflow</p><h3 className="mt-4 text-2xl font-bold text-text-900">A missed call gets a next step.</h3><ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-text-500"><li>A customer calls while you’re busy.</li><li>A text gives them a way to request an estimate.</li><li>The request and a reminder help you follow up.</li></ol><p className="mt-5 text-sm text-text-500">We fit the workflow to how your business works.</p></article>
           </div>
         </div>
