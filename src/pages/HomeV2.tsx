@@ -28,6 +28,74 @@ function IntroVideo() {
   )
 }
 
+
+const assessmentAreas = [
+  { label: 'Email and shared inboxes', question: 'Does every request in the shared inbox have an owner and a due date?', pilot: 'Give one shared inbox a clear owner for each request and a daily follow-up list.', measure: 'Count requests still unassigned at the end of each day.' },
+  { label: 'Phone coverage', question: 'Do you know who answers during and after hours, and who calls back when nobody picks up?', pilot: 'Map who answers by hour (staff, agent, or voicemail), what coverage costs, and who owns callbacks.', measure: 'Track missed calls, callback time, and the cost of your current coverage.' },
+  { label: 'Handoffs and repeat work', question: 'Can the next person tell what’s been done and what they need to do without asking around?', pilot: 'Pick one handoff and give the receiving team a named owner, a checklist, and a clear next step.', measure: 'Track the time from handoff to acceptance and how often work gets sent back.' },
+] as const
+
+function OperationsAssessment() {
+  const [area, setArea] = useState(0)
+  const [practice, setPractice] = useState('unknown')
+  const [result, setResult] = useState<{ area: number; practice: string; hours: number | null } | null>(null)
+  const item = result ? assessmentAreas[result.area] : null
+
+  return (
+    <section id="assessment" aria-labelledby="assessment-title" className="scroll-mt-24 border-b border-[#dfe8db] bg-white py-14 md:py-20">
+      <div className="mx-auto max-w-6xl px-6">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-green">BTTY Operations Assessment</p>
+        <h2 id="assessment-title" className="mt-3 text-3xl font-black tracking-tight text-text-900 md:text-5xl">Where is your team losing time?</h2>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-text-500">Pick one area. Get a practical next step and a way to measure it. No email required. Your answers aren’t sent or saved.</p>
+        <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
+          <form className="space-y-5 rounded-[1.8rem] border border-[#dfe8db] bg-[#f7fbf5] p-6" onSubmit={e => {
+            e.preventDefault()
+            const data = new FormData(e.currentTarget)
+            const people = Number(data.get('people'))
+            const minutes = Number(data.get('minutes'))
+            setResult({ area, practice, hours: area === 0 && people > 0 && minutes > 0 ? people * minutes * 5 / 60 : null })
+          }}>
+            <label className="block font-semibold text-text-900">Where should we start?
+              <select className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" value={area} onChange={e => { setArea(Number(e.target.value)); setPractice('unknown'); setResult(null) }}>
+                {assessmentAreas.map((a, i) => <option key={a.label} value={i}>{a.label}</option>)}
+              </select>
+            </label>
+            <label className="block font-semibold text-text-900">{assessmentAreas[area].question}
+              <select className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" value={practice} onChange={e => { setPractice(e.target.value); setResult(null) }}>
+                <option value="unknown">Not sure yet</option><option value="no">Not consistently</option><option value="yes">Yes, consistently</option>
+              </select>
+            </label>
+            {area === 0 && <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm font-semibold text-text-900">People doing inbox triage (optional)
+                <input name="people" type="number" min="1" max="10000" inputMode="numeric" className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" onChange={() => setResult(null)} />
+              </label>
+              <label className="block text-sm font-semibold text-text-900">Minutes per person per day (optional)
+                <input name="minutes" type="number" min="1" max="1440" inputMode="numeric" className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" onChange={() => setResult(null)} />
+              </label>
+            </div>}
+            <button type="submit" className="rounded-full bg-brand-green px-6 py-3 text-sm font-semibold text-white hover:bg-brand-green-light">Show my result</button>
+          </form>
+          <div aria-live="polite" className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-6">
+            {item && result ? <>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Your assessment result</p>
+              <h3 className="mt-3 text-2xl font-bold text-text-900">{result.practice === 'yes' ? 'Verify what’s working' : result.practice === 'unknown' ? 'Start by measuring' : 'Fix one gap first'}</h3>
+              <p className="mt-4 text-text-500">{result.practice === 'yes' ? 'Don’t replace a process that already works. Check the numbers for a week and look for exceptions.' : result.practice === 'unknown' ? 'Watch a few real requests from start to finish before changing tools.' : item.pilot}</p>
+              <p className="mt-4 text-text-500"><strong>What to measure:</strong> {item.measure}</p>
+              {result.hours !== null && <p className="mt-4 text-text-500"><strong>{Number(result.hours.toFixed(1)).toLocaleString()} team-hours per five-day week</strong> on inbox triage at the pace you entered. This is current time, not a savings estimate.</p>}
+            </> : <>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Sample result · illustrative</p>
+              <h3 className="mt-3 text-2xl font-bold text-text-900">4 people. 30 minutes a day each.</h3>
+              <p className="mt-4 text-text-500">That’s <strong>10 team-hours a week</strong> sorting email, over five workdays. That’s the starting point, not a promise of savings.</p>
+              <p className="mt-4 text-text-500"><strong>First change:</strong> Give every new request a named owner. <strong>What it looks like on the other side:</strong> Staff see who has the next step and a manager can spot what’s still waiting.</p>
+              <p className="mt-4 text-text-500"><strong>Measure it:</strong> Compare unassigned requests and time to first reply before and after the pilot.</p>
+            </>}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function HomeV2() {
   return (
     <>
@@ -35,25 +103,23 @@ export default function HomeV2() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-[1.25fr_0.75fr]">
           <div>
             <p className="mb-6 text-sm font-bold uppercase tracking-[0.18em] text-brand-green">Faith First!</p>
-            <h1 className="text-4xl font-black leading-[1.02] tracking-[-0.045em] text-text-900 sm:text-5xl lg:text-6xl">Get more customers.<br /><span className="text-brand-green">Take work off your plate.</span></h1>
+            <p className="mb-3 text-sm font-semibold text-brand-green">Your AI Operations Partner</p>
+            <h1 className="text-4xl font-black leading-[1.02] tracking-[-0.045em] text-text-900 sm:text-5xl lg:text-6xl">Give your team more time to do the work you hired them to do.</h1>
             <blockquote className="mt-7 border-l-4 border-brand-green pl-5">
               <p className="text-xl font-semibold leading-relaxed text-text-900">“I belong to Jesus Christ, and so does this business.”</p>
               <footer className="mt-2 text-sm text-text-500">Tony Case, founder of BTTY</footer>
             </blockquote>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-text-500">You have enough to do. We help you follow up with customers, cut repetitive work, and finally finish the projects that keep getting pushed aside. Practical help, in person and remotely.</p>
-            <div className="mt-7 max-w-xl rounded-2xl border border-[#d9e8d5] bg-white p-5 sm:p-6">
-              <h2 className="text-xl font-bold leading-snug text-text-900">Miss a call while you’re on a job? Don’t lose the conversation.</h2>
-              <p className="mt-3 leading-relaxed text-text-500">When you can’t pick up, BTTY texts the caller back so you have something to follow up on. We set it up with you, test it before it goes live, and stick around to make sure it’s working.</p>
-              <a href="/evenings" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-green px-5 py-3 text-sm font-semibold text-white hover:bg-brand-green-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-green">See what happens when you miss a call</a>
-            </div>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-text-500">See where requests stall, who owns the next step, and which change is worth making first. We build around the systems you already use, train the people doing the work, and check what improved before we expand.</p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <a href="/contact" className="rounded-full bg-brand-green px-7 py-4 text-sm font-semibold text-white hover:bg-brand-green-light">Tell me what’s on your plate</a>
-              <a href="#ai-operations" className="rounded-full border border-[#d9e8d5] bg-white px-7 py-4 text-sm font-semibold text-text-700 hover:text-brand-green">Explore AI operations</a>
+              <a href="#assessment" className="rounded-full bg-brand-green px-7 py-4 text-sm font-semibold text-white hover:bg-brand-green-light">Take the operations assessment</a>
+              <a href="#examples" className="rounded-full border border-[#d9e8d5] bg-white px-7 py-4 text-sm font-semibold text-text-700 hover:text-brand-green">See the agent at work</a>
             </div>
           </div>
           <IntroVideo />
         </div>
       </section>
+
+      <OperationsAssessment />
 
       <section id="ai-operations" aria-labelledby="ai-operations-heading" className="scroll-mt-24 border-b border-[#e4ece1] bg-white py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-6">
@@ -104,7 +170,7 @@ export default function HomeV2() {
               <a href="https://agent.btty.ai/try" className="mt-6 inline-block rounded-full bg-brand-green px-6 py-3 font-semibold text-white hover:bg-brand-green-light">Try the voice agent</a>
             </article>
             <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">A project we built</p><h3 className="mt-4 text-2xl font-bold text-text-900">Church bells, with a simpler way to run them.</h3><p className="mt-4 leading-relaxed text-text-500">For Trafalgar Community Church, we helped restore the bell system and built scheduling and remote controls. A practical project for a real community.</p><a href="https://www.youtube.com/watch?v=FAKrOf4Tjfk" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block font-semibold text-brand-green underline underline-offset-4">Watch the bell project</a></article>
-            <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">An example workflow</p><h3 className="mt-4 text-2xl font-bold text-text-900">A missed call gets a next step.</h3><ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-text-500"><li>A customer calls while you’re busy.</li><li>A text gives them a way to request an estimate.</li><li>The request and a reminder help you follow up.</li></ol><p className="mt-5 text-sm text-text-500">We fit the workflow to how your business works.</p></article>
+            <article className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-7"><p className="text-xs font-bold uppercase tracking-wider text-brand-green">An example workflow</p><h3 className="mt-4 text-2xl font-bold text-text-900">A missed call gets a next step.</h3><ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-text-500"><li>A customer calls while you’re busy.</li><li>A text gives them a way to request an estimate.</li><li>The request and a reminder help you follow up.</li></ol><p className="mt-5 text-sm text-text-500">We fit the workflow to how your business works.</p><a href="/evenings" className="mt-4 inline-block font-semibold text-brand-green underline underline-offset-4">See what happens when you miss a call</a></article>
           </div>
         </div>
       </section>
