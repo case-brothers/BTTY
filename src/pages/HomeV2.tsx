@@ -29,68 +29,88 @@ function IntroVideo() {
 }
 
 
-const assessmentAreas = [
-  { label: 'Email and shared inboxes', question: 'Does every request in the shared inbox have an owner and a due date?', pilot: 'Give one shared inbox a clear owner for each request and a daily follow-up list.', measure: 'Count requests still unassigned at the end of each day.' },
-  { label: 'Phone coverage', question: 'Do you know who answers during and after hours, and who calls back when nobody picks up?', pilot: 'Map who answers by hour (staff, agent, or voicemail), what coverage costs, and who owns callbacks.', measure: 'Track missed calls, callback time, and the cost of your current coverage.' },
-  { label: 'Handoffs and repeat work', question: 'Can the next person tell what’s been done and what they need to do without asking around?', pilot: 'Pick one handoff and give the receiving team a named owner, a checklist, and a clear next step.', measure: 'Track the time from handoff to acceptance and how often work gets sent back.' },
-] as const
+
+const readinessAreas = [["Operations","How often can routine work move forward without someone re-entering information?","Can a manager see today’s open work without asking several people for updates?","Is there a clear person and next step when a job moves between teams?","Map one job from intake to completion. Remove one duplicate entry and set an owner at each handoff."],["Sales & marketing","Does every new inquiry reach a named person who can act on it?","Are calls, emails, and web leads captured in the same place?","Can you tell which activity turns into qualified conversations or booked work?","Track one lead source from first contact to a human reply. Measure response time and inquiries with no owner."],["Customer service","Do you know who answers calls during and after business hours?","Does your team follow up on missed calls and unanswered customer emails?","Can staff find an approved answer to a common customer question without asking around?","Map staff, agent, and voicemail coverage by hour. Measure cost, missed calls and time to callback before a pilot."],["Finance","Can invoices be matched to orders without copying information between systems?","Can you see overdue payments without assembling a separate report?","Is there a documented review step before money moves or records change?","Choose a finance task that can be prepared without moving money. Keep approval with the person accountable."],["People & training","Can staff tell what AI tools they’re allowed to use in their role?","Do people get practice on their real workflows rather than only a general demo?","Is there a named person to help when someone gets stuck?","Train one team on an approved tool using a redacted example from its daily work. Check whether people can repeat it unaided."],["IT & data","Do employees have the access they need without access to information they shouldn’t see?","Do you know which apps hold customer or employee information?","Is there a documented process for reviewing and approving a new integration?","List the tools, owners, and permissions for the first pilot. Get those approved before connecting anything."],["Leadership","Has a leader named one specific business result they want from AI this quarter?","Does each pilot have an owner, time to do the work, and a definition of success?","Does leadership review results and decide what to keep, change, or stop?","Choose one sponsor, one pilot, and one baseline metric. Review the evidence before funding a wider rollout."],["AI in daily work","Are approved AI workflows used on recurring work rather than just tried once?","Do people review AI output where accuracy or judgment matters?","Do you track whether an AI workflow still helps after the initial rollout?","Pick one recurring task and agree who approves the output. Check quality, time and actual use before expanding."]] as const
+
+const readinessChoices = ['Not in place', 'Occasional', 'Sometimes', 'Usually', 'Consistent'] as const
+const bookingUrl = 'https://link.btty.ai/widget/booking/ANIqkqlsUOfycji0w2QZ'
+const exampleScores = [75, 50, 25, 75, 50, 75, 50, 25]
 
 function OperationsAssessment() {
-  const [area, setArea] = useState(0)
-  const [practice, setPractice] = useState('unknown')
-  const [result, setResult] = useState<{ area: number; practice: string; hours: number | null } | null>(null)
-  const item = result ? assessmentAreas[result.area] : null
+  const [step, setStep] = useState(-1)
+  const [answers, setAnswers] = useState<Record<number, number>>({})
+  const questionCount = readinessAreas.length * 3
+  const complete = step === readinessAreas.length
+  const answered = Object.keys(answers).length
+  const area = step >= 0 && !complete ? readinessAreas[step] : undefined
+  const scores = readinessAreas.map(([label,,,, action], i) => {
+    const responses = [answers[i * 3], answers[i * 3 + 1], answers[i * 3 + 2]].filter(v => typeof v === 'number' && v >= 0)
+    return { label, action, responses, score: responses.length ? Math.round(responses.reduce((a, b) => a + b, 0) * 25 / responses.length) : null }
+  })
+  const rated = scores.flatMap(s => s.responses)
+  const overall = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) * 25 / rated.length) : null
+  const gaps = scores.filter(s => s.score !== null && s.score < 75).sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, 3)
+  const unknown = scores.filter(s => s.responses.length < 3).map(s => s.label)
+  const ready = area && [0, 1, 2].every(i => answers[step * 3 + i] !== undefined)
 
   return (
     <section id="assessment" aria-labelledby="assessment-title" className="scroll-mt-24 border-b border-[#dfe8db] bg-white py-14 md:py-20">
       <div className="mx-auto max-w-6xl px-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-green">BTTY Operations Assessment</p>
-        <h2 id="assessment-title" className="mt-3 text-3xl font-black tracking-tight text-text-900 md:text-5xl">Where is your team losing time?</h2>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-text-500">Pick one area. Get a practical next step and a way to measure it. No email required. Your answers aren’t sent or saved.</p>
-        <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
-          <form className="space-y-5 rounded-[1.8rem] border border-[#dfe8db] bg-[#f7fbf5] p-6" onSubmit={e => {
-            e.preventDefault()
-            const data = new FormData(e.currentTarget)
-            const people = Number(data.get('people'))
-            const minutes = Number(data.get('minutes'))
-            setResult({ area, practice, hours: area === 0 && people > 0 && minutes > 0 ? people * minutes * 5 / 60 : null })
-          }}>
-            <label className="block font-semibold text-text-900">Where should we start?
-              <select className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" value={area} onChange={e => { setArea(Number(e.target.value)); setPractice('unknown'); setResult(null) }}>
-                {assessmentAreas.map((a, i) => <option key={a.label} value={i}>{a.label}</option>)}
-              </select>
-            </label>
-            <label className="block font-semibold text-text-900">{assessmentAreas[area].question}
-              <select className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" value={practice} onChange={e => { setPractice(e.target.value); setResult(null) }}>
-                <option value="unknown">Not sure yet</option><option value="no">Not consistently</option><option value="yes">Yes, consistently</option>
-              </select>
-            </label>
-            {area === 0 && <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm font-semibold text-text-900">People doing inbox triage (optional)
-                <input name="people" type="number" min="1" max="10000" inputMode="numeric" className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" onChange={() => setResult(null)} />
-              </label>
-              <label className="block text-sm font-semibold text-text-900">Minutes per person per day (optional)
-                <input name="minutes" type="number" min="1" max="1440" inputMode="numeric" className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" onChange={() => setResult(null)} />
-              </label>
-            </div>}
-            <button type="submit" className="rounded-full bg-brand-green px-6 py-3 text-sm font-semibold text-white hover:bg-brand-green-light">Show my result</button>
-          </form>
-          <div aria-live="polite" className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-6">
-            {item && result ? <>
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Your assessment result</p>
-              <h3 className="mt-3 text-2xl font-bold text-text-900">{result.practice === 'yes' ? 'Verify what’s working' : result.practice === 'unknown' ? 'Start by measuring' : 'Fix one gap first'}</h3>
-              <p className="mt-4 text-text-500">{result.practice === 'yes' ? 'Don’t replace a process that already works. Check the numbers for a week and look for exceptions.' : result.practice === 'unknown' ? 'Watch a few real requests from start to finish before changing tools.' : item.pilot}</p>
-              <p className="mt-4 text-text-500"><strong>What to measure:</strong> {item.measure}</p>
-              {result.hours !== null && <p className="mt-4 text-text-500"><strong>{Number(result.hours.toFixed(1)).toLocaleString()} team-hours per five-day week</strong> on inbox triage at the pace you entered. This is current time, not a savings estimate.</p>}
-            </> : <>
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Sample result · illustrative</p>
-              <h3 className="mt-3 text-2xl font-bold text-text-900">4 people. 30 minutes a day each.</h3>
-              <p className="mt-4 text-text-500">That’s <strong>10 team-hours a week</strong> sorting email, over five workdays. That’s the starting point, not a promise of savings.</p>
-              <p className="mt-4 text-text-500"><strong>First change:</strong> Give every new request a named owner. <strong>What it looks like on the other side:</strong> Staff see who has the next step and a manager can spot what’s still waiting.</p>
-              <p className="mt-4 text-text-500"><strong>Measure it:</strong> Compare unassigned requests and time to first reply before and after the pilot.</p>
-            </>}
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-green">BTTY AI Readiness Assessment</p>
+        <h2 id="assessment-title" className="mt-3 text-3xl font-black tracking-tight text-text-900 md:text-5xl">See where your company stands.</h2>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-text-500">Get an overall score, see how each team is doing, and find the first changes worth making. No sign-in or email required. Answers stay in this browser tab.</p>
+
+        {step < 0 && <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
+          <div className="rounded-[1.8rem] border border-[#dfe8db] bg-[#f7fbf5] p-6 sm:p-8">
+            <h3 className="text-2xl font-bold text-text-900">24 questions across 8 areas</h3>
+            <p className="mt-3 leading-relaxed text-text-500">Answer based on how work actually gets done today. If you don’t know, say so. The report will show where to check instead of treating missing information as a failure.</p>
+            <button onClick={() => setStep(0)} className="mt-6 rounded-full bg-brand-green px-6 py-3 font-semibold text-white hover:bg-brand-green-light">Start the free assessment</button>
           </div>
-        </div>
+          <div className="rounded-[1.8rem] border border-[#dfe8db] bg-white p-6 sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Sample report · illustrative</p>
+            <h3 className="mt-2 text-2xl font-bold text-text-900">53 / 100 overall</h3>
+            <div className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">{readinessAreas.map(([label], i) => <p key={label} className="flex justify-between gap-3 text-sm text-text-700"><span>{label}</span><strong>{exampleScores[i]}</strong></p>)}</div>
+            <p className="mt-5 text-text-500"><strong>First move:</strong> Give every missed call a callback owner. Compare the response time before and after one week.</p>
+          </div>
+        </div>}
+
+        {area && <div className="mt-8 max-w-3xl rounded-[1.8rem] border border-[#dfe8db] bg-[#f7fbf5] p-5 sm:p-8">
+          <div className="flex flex-wrap justify-between gap-2 text-sm text-text-700"><p>Area {step + 1} of {readinessAreas.length}</p><p>{answered} of {questionCount} answered</p></div>
+          <progress className="mt-2 h-2 w-full accent-brand-green" value={answered} max={questionCount} aria-label="Questions answered" />
+          <h3 className="mt-4 text-2xl font-bold text-text-900">{area[0]}</h3>
+          <div className="mt-5 space-y-5">
+            {[area[1], area[2], area[3]].map((q, i) => {
+              const key = step * 3 + i
+              return <label key={key} className="block font-semibold text-text-900">{q}
+                <select className="mt-2 block w-full rounded-xl border border-[#dfe8db] bg-white p-3" value={answers[key] ?? ''} onChange={e => { const value = Number(e.target.value); setAnswers(prev => ({ ...prev, [key]: value })) }}>
+                  <option value="" disabled>Choose an answer</option>
+                  {readinessChoices.map((choice, value) => <option key={choice} value={value}>{choice}</option>)}
+                  <option value="-1">Not sure / not applicable</option>
+                </select>
+              </label>
+            })}
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button onClick={() => setStep(step - 1)} className="rounded-full border border-[#d9e8d5] bg-white px-6 py-3 font-semibold text-text-700">Back</button>
+            <button onClick={() => setStep(step + 1)} disabled={!ready} className="rounded-full bg-brand-green px-6 py-3 font-semibold text-white disabled:opacity-50">{step === readinessAreas.length - 1 ? 'See my report' : 'Next area'}</button>
+          </div>
+        </div>}
+
+        {complete && <div aria-live="polite" className="mt-8 rounded-[1.8rem] border border-[#dfe8db] bg-[#f7fbf5] p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Your AI readiness report</p>
+          <h3 className="mt-2 text-3xl font-bold text-text-900">{overall === null ? 'Not enough information to score' : overall + ' / 100 overall'}</h3>
+          <p className="mt-3 text-text-500">Based on {rated.length} rated answers out of {questionCount}. This is a self-reported baseline, not a benchmark or a certification. Unknowns aren’t counted as zero.</p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">{scores.map(s => <div key={s.label} className="rounded-xl border border-[#dfe8db] bg-white p-4"><div className="flex justify-between gap-3 font-semibold"><span>{s.label}</span><span>{s.score === null ? 'Not scored' : s.score + ' / 100'}</span></div>{s.score !== null && <progress className="mt-2 h-2 w-full accent-brand-green" value={s.score} max="100" aria-label={s.label + ' score'} />}<p className="mt-1 text-sm text-text-500">{s.responses.length} of 3 rated</p></div>)}</div>
+          <h4 className="mt-7 text-xl font-bold text-text-900">What to do first</h4>
+          {gaps.length ? <ol className="mt-3 list-decimal space-y-3 pl-5 text-text-700">{gaps.map(s => <li key={s.label}><strong>{s.label}:</strong> {s.action}</li>)}</ol> : <p className="mt-3 text-text-700">{rated.length ? 'Verify what’s working. Pick a process you rated highly, check real examples for a week, and document it so another team can repeat it.' : 'Review one recent job or inquiry with the person who handled it. Then come back and rate the steps you can verify.'}</p>}
+          {unknown.length > 0 && <p className="mt-4 text-sm text-text-500"><strong>Check with your team:</strong> {unknown.join(', ')}.</p>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={bookingUrl} className="rounded-full bg-brand-green px-6 py-3 font-semibold text-white">Book a walkthrough</a>
+            <button onClick={() => setStep(readinessAreas.length - 1)} className="rounded-full border border-[#d9e8d5] bg-white px-6 py-3 font-semibold text-text-700">Review answers</button>
+            <button onClick={() => { setAnswers({}); setStep(-1) }} className="rounded-full border border-[#d9e8d5] bg-white px-6 py-3 font-semibold text-text-700">Start over</button>
+          </div>
+          <details className="mt-5 text-sm text-text-500"><summary className="cursor-pointer font-semibold">How scoring works</summary><p className="mt-2">The five choices are worth 0, 25, 50, 75 or 100 points. Each result is the rounded average of its rated answers. The first three recommendations come from the lowest-scoring areas below 75.</p></details>
+        </div>}
       </div>
     </section>
   )
