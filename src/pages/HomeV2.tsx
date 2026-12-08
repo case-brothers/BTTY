@@ -49,6 +49,7 @@ function OperationsAssessment() {
   })
   const rated = scores.flatMap(s => s.responses)
   const overall = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) * 25 / rated.length) : null
+  const hasCompanyBaseline = scores.every(s => s.responses.length >= 2)
   const gaps = scores.filter(s => s.score !== null && s.score < 75).sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, 3)
   const unknown = scores.filter(s => s.responses.length < 3).map(s => s.label)
   const ready = area && [0, 1, 2].every(i => answers[step * 3 + i] !== undefined)
@@ -98,8 +99,8 @@ function OperationsAssessment() {
 
         {complete && <div aria-live="polite" className="mt-8 rounded-[1.8rem] border border-[#dfe8db] bg-[#f7fbf5] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-wider text-brand-green">Your AI readiness report</p>
-          <h3 className="mt-2 text-3xl font-bold text-text-900">{overall === null ? 'Not enough information to score' : overall + ' / 100 overall'}</h3>
-          <p className="mt-3 text-text-500">Based on {rated.length} rated answers out of {questionCount}. This is a self-reported baseline, not a benchmark or a certification. Unknowns aren’t counted as zero.</p>
+          <h3 className="mt-2 text-3xl font-bold text-text-900">{overall === null ? 'Not enough information to score' : hasCompanyBaseline ? overall + ' / 100 overall' : 'Preliminary results'}</h3>
+          <p className="mt-3 text-text-500">Based on {rated.length} rated answers out of {questionCount}. This is a self-reported baseline, not a benchmark or a certification. Unknowns aren’t counted as zero. A company-wide score needs at least two rated answers in each area.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">{scores.map(s => <div key={s.label} className="rounded-xl border border-[#dfe8db] bg-white p-4"><div className="flex justify-between gap-3 font-semibold"><span>{s.label}</span><span>{s.score === null ? 'Not scored' : s.score + ' / 100'}</span></div>{s.score !== null && <progress className="mt-2 h-2 w-full accent-brand-green" value={s.score} max="100" aria-label={s.label + ' score'} />}<p className="mt-1 text-sm text-text-500">{s.responses.length} of 3 rated</p></div>)}</div>
           <h4 className="mt-7 text-xl font-bold text-text-900">What to do first</h4>
           {gaps.length ? <ol className="mt-3 list-decimal space-y-3 pl-5 text-text-700">{gaps.map(s => <li key={s.label}><strong>{s.label}:</strong> {s.action}</li>)}</ol> : <p className="mt-3 text-text-700">{rated.length ? 'Verify what’s working. Pick a process you rated highly, check real examples for a week, and document it so another team can repeat it.' : 'Review one recent job or inquiry with the person who handled it. Then come back and rate the steps you can verify.'}</p>}
