@@ -141,6 +141,18 @@ export default function HomeV2() {
 
       <OperationsAssessment />
 
+      <section id="team-certification" aria-labelledby="team-certification-title" className="scroll-mt-24 border-b border-[#dfe8db] bg-[#f7fbf5] py-14 md:py-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 px-6 md:grid-cols-[1fr_auto]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-green">Team training &amp; certification prep</p>
+            <h2 id="team-certification-title" className="mt-3 text-3xl font-black tracking-tight text-text-900 md:text-4xl">Get your team ready for AI certification.</h2>
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-text-500">Your company assessment tells you where to start. Then we train your people on the work they do, give them hands-on practice, and check what they can do on their own.</p>
+            <p className="mt-3 max-w-3xl text-text-500">If a formal credential matters to you, we’ll agree on the certification and its requirements before training starts. The company assessment doesn’t award a credential.</p>
+          </div>
+          <a href={bookingUrl} className="justify-self-start rounded-full bg-brand-green px-6 py-3 text-center font-semibold text-white hover:bg-brand-green-light">Talk about team certification</a>
+        </div>
+      </section>
+
       <section id="ai-operations" aria-labelledby="ai-operations-heading" className="scroll-mt-24 border-b border-[#e4ece1] bg-white py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
