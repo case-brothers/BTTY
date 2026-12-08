@@ -20,6 +20,7 @@ function toUrlEncoded(formData: FormData) {
 
 export default function ContactV2() {
   const [submitted, setSubmitted] = useState(false)
+  const [acknowledged, setAcknowledged] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -30,11 +31,11 @@ export default function ContactV2() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (isSubmitting) return
+    const data = new FormData(event.currentTarget)
+    if (data.get('bot-field')) return
     setSubmitError('')
     setIsSubmitting(true)
-
-    const form = event.currentTarget
-    const data = new FormData(form)
     data.set('services', selected.join(', '))
     data.set('subject', 'New BTTY inquiry')
 
@@ -43,16 +44,15 @@ export default function ContactV2() {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: toUrlEncoded(data),
+        signal: AbortSignal.timeout(12000),
       })
 
       if (!response.ok) {
         throw new Error('Request failed')
       }
 
-      // Best-effort: send the customer an auto-reply via server-side function.
-      // We don't block the UX if this fails.
       try {
-        await fetch('/api/thank-you', {
+        const receipt = await fetch('/api/thank-you', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -62,16 +62,18 @@ export default function ContactV2() {
             services: String(data.get('services') ?? ''),
             message: String(data.get('message') ?? ''),
           }),
+          signal: AbortSignal.timeout(15000),
         })
+        setAcknowledged(receipt.ok)
       } catch {
-        // ignore
+        setAcknowledged(false)
       }
 
       startTransition(() => {
         setSubmitted(true)
       })
     } catch {
-      setSubmitError('The form could not be submitted right now. Email tcase@btownrolypoly.com and we will still take care of you.')
+      setSubmitError('We couldn’t confirm your submission. Your message is still here. You can email Tony directly at tony@btty.ai.')
     } finally {
       setIsSubmitting(false)
     }
@@ -84,7 +86,7 @@ export default function ContactV2() {
           <div className="mb-8 text-5xl text-brand-green">OK</div>
           <h1 className="mb-4 text-4xl font-black text-text-900">Got it.</h1>
           <p className="leading-relaxed text-text-500">
-            We will read through what you sent and get back to you within one business day. No form letters. You will hear from Tony or the BTTY team directly.
+            {acknowledged ? 'Your inquiry was received. We sent a confirmation email.' : 'Your inquiry was received, but we couldn’t confirm the automatic email.'}
           </p>
         </div>
       </section>
@@ -192,7 +194,7 @@ export default function ContactV2() {
               </div>
 
               {submitError ? (
-                <p className="rounded-2xl border border-[#d7c9b8] bg-[#f7efe5] px-4 py-3 text-sm leading-relaxed text-text-700">
+                <p role="alert" className="rounded-2xl border border-[#d7c9b8] bg-[#f7efe5] px-4 py-3 text-sm leading-relaxed text-text-700">
                   {submitError}
                 </p>
               ) : null}
