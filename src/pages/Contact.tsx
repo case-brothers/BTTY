@@ -13,6 +13,9 @@ const services = [
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState(false)
+  const [acknowledged, setAcknowledged] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
 
   function toggle(s: string) {
@@ -21,32 +24,46 @@ export default function Contact() {
     )
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const form = e.currentTarget
-    const data = new FormData(form)
+    if (submitting) return
+    const data = new FormData(e.currentTarget)
+    if (data.get('bot-field')) return
     data.set('services', selected.join(', '))
     data.set('subject', 'New BTTY inquiry')
     const customerName = String(data.get('name') ?? '')
     const customerEmail = String(data.get('email') ?? '')
+    setSubmitting(true)
+    setSubmitError(false)
 
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(data as unknown as Record<string, string>).toString(),
-    })
-      .then(async () => {
-        try {
-          await fetch('/api/thank-you', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: customerName, email: customerEmail }),
-          })
-        } catch {
-          // ignore
-        }
+    try {
+      const saved = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data as unknown as Record<string, string>).toString(),
+        signal: AbortSignal.timeout(12000),
       })
-      .finally(() => setSubmitted(true))
+      if (!saved.ok) throw new Error('Inquiry was not confirmed')
+    } catch {
+      setSubmitError(true)
+      setSubmitting(false)
+      return
+    }
+
+    try {
+      const acknowledgment = await fetch('/api/thank-you', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: customerName, email: customerEmail }),
+        signal: AbortSignal.timeout(15000),
+      })
+      setAcknowledged(acknowledgment.ok)
+    } catch {
+      setAcknowledged(false)
+    } finally {
+      setSubmitted(true)
+      setSubmitting(false)
+    }
   }
 
   if (submitted) {
@@ -58,7 +75,7 @@ export default function Contact() {
             Got it.
           </h1>
           <p className="text-text-500 leading-relaxed">
-            We'll read through what you sent and get back to you within one business day. No form letters — you'll hear from Tony or the BTTY team directly.
+            {acknowledged ? 'Your inquiry was received. We sent a confirmation email.' : 'Your inquiry was received, but we couldn’t confirm the automatic email.'}
           </p>
         </div>
       </section>
@@ -181,10 +198,12 @@ export default function Contact() {
 
               <button
                 type="submit"
+                disabled={submitting}
                 className="text-sm font-semibold bg-brand-dark text-white px-8 py-4 rounded-lg hover:bg-brand-black transition-colors self-start"
               >
-                Send It &rarr;
+                {submitting ? 'Sending…' : 'Send It →'}
               </button>
+              {submitError && <p role="alert" className="text-sm font-semibold text-text-900">We couldn’t confirm your submission. Your message is still here. Try again or <a href="mailto:tony@btty.ai" className="underline">email Tony directly</a>.</p>}
             </form>
 
             {/* Info column */}
